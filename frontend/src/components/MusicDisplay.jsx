@@ -80,6 +80,15 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
     // Estilo compacto para TikTok view
     return (
       <div className={cn("flex items-center gap-2", className)}>
+        {/* Hidden audio element for actual playback */}
+        {music && music.url && !music.isOriginal && (
+          <audio 
+            ref={audioRef} 
+            preload="metadata"
+            style={{ display: 'none' }}
+          />
+        )}
+
         {/* Album art circular */}
         <div 
           className={cn(
