@@ -4054,6 +4054,294 @@ def test_video_system_end_to_end(base_url):
     print(f"\nVideo System Tests Summary: {success_count}/6 tests passed")
     return success_count >= 4  # At least 4 out of 6 tests should pass
 
+def test_music_system(base_url):
+    """Test comprehensive music system endpoints and functionality"""
+    print("\n=== Testing Music System ===")
+    
+    if not auth_tokens:
+        print("❌ No auth tokens available for music system testing")
+        return False
+    
+    headers = {"Authorization": f"Bearer {auth_tokens[0]}"}
+    success_count = 0
+    
+    # Test 1: Get music library endpoint
+    print("Testing GET /api/music/library...")
+    try:
+        response = requests.get(f"{base_url}/music/library", timeout=10)
+        print(f"Music Library Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            print(f"✅ Music library retrieved successfully")
+            print(f"Total music items: {len(data.get('music', []))}")
+            print(f"Has more: {data.get('has_more', False)}")
+            
+            # Verify expected artists are present
+            music_items = data.get('music', [])
+            artists_found = set()
+            for item in music_items:
+                artists_found.add(item.get('artist', ''))
+            
+            expected_artists = ['Morad', 'Bad Bunny', 'Karol G', 'Feid', 'Quevedo', 'Becky G']
+            found_expected = [artist for artist in expected_artists if artist in artists_found]
+            
+            print(f"Expected artists found: {found_expected}")
+            if len(found_expected) >= 4:  # At least 4 expected artists
+                print("✅ Music library contains expected artists")
+                success_count += 1
+            else:
+                print("❌ Music library missing expected artists")
+                
+            # Check music structure
+            if music_items and len(music_items) > 0:
+                sample_music = music_items[0]
+                required_fields = ['id', 'title', 'artist', 'duration', 'url', 'category']
+                if all(field in sample_music for field in required_fields):
+                    print("✅ Music items have correct structure")
+                    success_count += 1
+                else:
+                    print("❌ Music items missing required fields")
+            
+        else:
+            print(f"❌ Music library failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Music library error: {e}")
+    
+    # Test 2: Test music library filtering by category
+    print("\nTesting music library filtering by category...")
+    try:
+        response = requests.get(f"{base_url}/music/library?category=Trending", timeout=10)
+        print(f"Trending Music Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            trending_music = data.get('music', [])
+            print(f"✅ Trending music filter working: {len(trending_music)} items")
+            
+            # Verify all items are trending
+            all_trending = all(item.get('category') == 'Trending' for item in trending_music)
+            if all_trending and len(trending_music) > 0:
+                print("✅ All filtered items are trending category")
+                success_count += 1
+            else:
+                print("❌ Trending filter not working correctly")
+                
+        else:
+            print(f"❌ Trending music filter failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Trending music filter error: {e}")
+    
+    # Test 3: Test music library search functionality
+    print("\nTesting music library search functionality...")
+    try:
+        response = requests.get(f"{base_url}/music/library?search=Morad", timeout=10)
+        print(f"Music Search Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            search_results = data.get('music', [])
+            print(f"✅ Music search working: {len(search_results)} results for 'Morad'")
+            
+            # Verify search results contain Morad
+            morad_found = any('Morad' in item.get('artist', '') for item in search_results)
+            if morad_found:
+                print("✅ Search correctly found Morad songs")
+                success_count += 1
+            else:
+                print("❌ Search should find Morad songs")
+                
+        else:
+            print(f"❌ Music search failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Music search error: {e}")
+    
+    # Test 4: Test music file accessibility
+    print("\nTesting music file accessibility...")
+    try:
+        # Get a sample music URL from the library
+        response = requests.get(f"{base_url}/music/library?limit=1", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            music_items = data.get('music', [])
+            
+            if music_items:
+                sample_music = music_items[0]
+                music_url = sample_music.get('url', '')
+                
+                if music_url:
+                    # Test if music file is accessible (check if URL format is correct)
+                    print(f"Sample music URL: {music_url}")
+                    
+                    # For this test, we'll check URL format since actual files may not exist
+                    if music_url.startswith('/music/') and music_url.endswith('.mp3'):
+                        print("✅ Music URLs have correct format")
+                        success_count += 1
+                    else:
+                        print("❌ Music URLs have incorrect format")
+                        
+                    # Try to access the music file via frontend URL
+                    frontend_url = get_frontend_url()
+                    if frontend_url:
+                        full_music_url = f"{frontend_url}{music_url}"
+                        try:
+                            music_response = requests.head(full_music_url, timeout=5)
+                            print(f"Music file accessibility status: {music_response.status_code}")
+                            if music_response.status_code == 200:
+                                print("✅ Music files are accessible")
+                                success_count += 1
+                            else:
+                                print("⚠️ Music files may not be accessible (expected for demo)")
+                        except:
+                            print("⚠️ Could not test music file accessibility (expected for demo)")
+                else:
+                    print("❌ No music URL found in sample")
+            else:
+                print("❌ No music items found for accessibility test")
+                
+    except Exception as e:
+        print(f"❌ Music file accessibility error: {e}")
+    
+    # Test 5: Test polls with music integration (create poll with music)
+    print("\nTesting polls with music integration...")
+    try:
+        # First get a music ID from the library
+        response = requests.get(f"{base_url}/music/library?limit=1", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            music_items = data.get('music', [])
+            
+            if music_items:
+                music_id = music_items[0].get('id')
+                print(f"Using music ID: {music_id}")
+                
+                # Create a poll with music
+                poll_data = {
+                    "title": "¿Te gusta esta canción para el contenido?",
+                    "options": [
+                        {"text": "¡Me encanta!", "media_url": "", "media_type": "none"},
+                        {"text": "No está mal", "media_url": "", "media_type": "none"},
+                        {"text": "No me gusta", "media_url": "", "media_type": "none"}
+                    ],
+                    "music_id": music_id,
+                    "category": "music",
+                    "is_featured": False
+                }
+                
+                response = requests.post(f"{base_url}/polls", json=poll_data, headers=headers, timeout=10)
+                print(f"Create Poll with Music Status Code: {response.status_code}")
+                
+                if response.status_code == 200:
+                    poll = response.json()
+                    print(f"✅ Poll with music created successfully")
+                    print(f"Poll ID: {poll.get('id')}")
+                    
+                    # Check if poll has music information
+                    if 'music' in poll and poll['music']:
+                        print(f"✅ Poll contains music information")
+                        print(f"Music: {poll['music'].get('title')} by {poll['music'].get('artist')}")
+                        success_count += 1
+                    else:
+                        print("❌ Poll should contain music information")
+                        
+                else:
+                    print(f"❌ Create poll with music failed: {response.text}")
+            else:
+                print("❌ No music items available for poll creation test")
+                
+    except Exception as e:
+        print(f"❌ Poll with music integration error: {e}")
+    
+    # Test 6: Test GET /api/polls to verify music information is included
+    print("\nTesting GET /api/polls for music information...")
+    try:
+        response = requests.get(f"{base_url}/polls", headers=headers, timeout=10)
+        print(f"Get Polls Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            polls = response.json()
+            print(f"✅ Polls retrieved successfully: {len(polls)} polls")
+            
+            # Check if any polls have music information
+            polls_with_music = [poll for poll in polls if poll.get('music')]
+            print(f"Polls with music: {len(polls_with_music)}")
+            
+            if polls_with_music:
+                sample_poll = polls_with_music[0]
+                music_info = sample_poll.get('music', {})
+                print(f"✅ Found polls with music information")
+                print(f"Sample music: {music_info.get('title')} by {music_info.get('artist')}")
+                success_count += 1
+            else:
+                print("⚠️ No polls found with music information (may be expected)")
+                
+        else:
+            print(f"❌ Get polls failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Get polls error: {e}")
+    
+    # Test 7: Test music library pagination
+    print("\nTesting music library pagination...")
+    try:
+        response = requests.get(f"{base_url}/music/library?limit=5&offset=0", timeout=10)
+        print(f"Music Pagination Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            print(f"✅ Music pagination working")
+            print(f"Limit: {data.get('limit')}, Offset: {data.get('offset')}")
+            print(f"Total: {data.get('total')}, Has more: {data.get('has_more')}")
+            success_count += 1
+        else:
+            print(f"❌ Music pagination failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Music pagination error: {e}")
+    
+    # Test 8: Test trending music filter
+    print("\nTesting trending music filter...")
+    try:
+        response = requests.get(f"{base_url}/music/library?trending=true", timeout=10)
+        print(f"Trending Filter Status Code: {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            trending_items = data.get('music', [])
+            print(f"✅ Trending filter working: {len(trending_items)} trending items")
+            
+            # Verify all items are marked as trending
+            all_trending = all(item.get('isTrending', False) for item in trending_items)
+            if all_trending and len(trending_items) > 0:
+                print("✅ All items correctly marked as trending")
+                success_count += 1
+            else:
+                print("❌ Trending filter not working correctly")
+                
+        else:
+            print(f"❌ Trending filter failed: {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Trending filter error: {e}")
+    
+    print(f"\nMusic System Tests Summary: {success_count}/8 tests passed")
+    return success_count >= 6  # At least 6 out of 8 tests should pass
+
+def get_frontend_url():
+    """Get frontend URL from .env file"""
+    try:
+        with open('/app/frontend/.env', 'r') as f:
+            for line in f:
+                if line.startswith('REACT_APP_BACKEND_URL='):
+                    return line.split('=', 1)[1].strip()
+        return None
+    except Exception as e:
+        print(f"Error reading frontend URL: {e}")
+        return None
+
 def main():
     """Main test execution function"""
     print("🚀 Starting Backend API Testing - Focus on Video System Testing...")
