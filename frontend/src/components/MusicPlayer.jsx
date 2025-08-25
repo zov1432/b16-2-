@@ -114,7 +114,7 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
           
           {/* Overlay de reproducción */}
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            {isPlaying ? (
+            {isCurrentlyPlaying ? (
               <Pause className="w-3 h-3 text-white fill-white" />
             ) : (
               <Play className="w-3 h-3 text-white fill-white ml-0.5" />
@@ -122,7 +122,7 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
           </div>
           
           {/* Indicador de música activa cuando está reproduciéndose */}
-          {isPlaying && (
+          {isCurrentlyPlaying && (
             <div className="absolute -top-0.5 -right-0.5">
               <div className="w-3 h-3 bg-green-500 rounded-full border-2 border-white shadow-sm animate-pulse" />
             </div>
@@ -130,7 +130,7 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
         </div>
         
         {/* Animación de ondas cuando está reproduciéndose */}
-        {isPlaying && (
+        {isCurrentlyPlaying && (
           <div className="absolute -inset-2 opacity-60">
             <div className="w-12 h-12 rounded-full border-2 border-white/30 animate-ping" />
           </div>
