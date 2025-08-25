@@ -103,7 +103,7 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
         <div className="flex-1 min-w-0">
           <div className={cn(
             "text-white text-sm font-medium truncate",
-            isPlaying && "animate-pulse"
+            isCurrentlyPlaying && "animate-pulse"
           )}>
             🎵 {music.title} - {music.artist}
           </div>
