@@ -139,7 +139,7 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
               onClick={handleTogglePlay}
               className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200 group"
             >
-              {isPlaying ? (
+              {isCurrentlyPlaying ? (
                 <Pause className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
               ) : (
                 <Play className="w-4 h-4 text-white group-hover:scale-110 transition-transform ml-0.5" />
@@ -148,7 +148,7 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
           )}
 
           {/* Playing indicator */}
-          {isPlaying && (
+          {isCurrentlyPlaying && (
             <div className="absolute bottom-1 right-1">
               <div className="flex gap-0.5">
                 {[1, 2, 3].map((i) => (
