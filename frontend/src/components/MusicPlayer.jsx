@@ -1,17 +1,96 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Music } from 'lucide-react';
 
 const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
 
   if (!music || !isVisible) {
     return null;
   }
 
-  const handleTogglePlay = () => {
-    setIsPlaying(!isPlaying);
-    if (onTogglePlay) {
-      onTogglePlay(!isPlaying);
+  // Initialize audio element when music changes
+  useEffect(() => {
+    if (music && music.url && !music.isOriginal) {
+      if (audioRef.current) {
+        audioRef.current.src = music.url;
+        audioRef.current.load();
+        audioRef.current.volume = 0.5; // Set volume to 50%
+      }
+    }
+  }, [music]);
+
+  // Handle play/pause state changes
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    const handleCanPlay = () => {
+      console.log('Audio can play:', music.title);
+    };
+
+    const handleError = (e) => {
+      console.log('Audio error for', music.title, ':', e);
+      // If audio fails to load, don't show error to user, just disable playing
+      setIsPlaying(false);
+    };
+
+    const handleEnded = () => {
+      setIsPlaying(false);
+      if (onTogglePlay) {
+        onTogglePlay(false);
+      }
+    };
+
+    audioRef.current.addEventListener('canplay', handleCanPlay);
+    audioRef.current.addEventListener('error', handleError);
+    audioRef.current.addEventListener('ended', handleEnded);
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.removeEventListener('canplay', handleCanPlay);
+        audioRef.current.removeEventListener('error', handleError);
+        audioRef.current.removeEventListener('ended', handleEnded);
+      }
+    };
+  }, [music, onTogglePlay]);
+
+  const handleTogglePlay = async () => {
+    if (!music || music.isOriginal || !music.url) {
+      return;
+    }
+
+    if (!audioRef.current) {
+      return;
+    }
+
+    try {
+      if (isPlaying) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+        if (onTogglePlay) {
+          onTogglePlay(false);
+        }
+      } else {
+        // Stop any other audio that might be playing
+        const allAudioElements = document.querySelectorAll('audio');
+        allAudioElements.forEach(audio => {
+          if (audio !== audioRef.current) {
+            audio.pause();
+          }
+        });
+
+        await audioRef.current.play();
+        setIsPlaying(true);
+        if (onTogglePlay) {
+          onTogglePlay(true);
+        }
+      }
+    } catch (error) {
+      console.log('Error playing audio:', error);
+      setIsPlaying(false);
+      if (onTogglePlay) {
+        onTogglePlay(false);
+      }
     }
   };
 
