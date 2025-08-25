@@ -468,7 +468,7 @@ async def get_music_info(music_id: str):
 
 # =============  MUSIC ENDPOINTS =============
 
-@api_router.get("/music/library", response_model=List[dict])
+@api_router.get("/music/library")
 async def get_music_library(
     category: Optional[str] = None,
     search: Optional[str] = None,
