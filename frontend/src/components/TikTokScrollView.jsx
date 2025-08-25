@@ -429,7 +429,22 @@ const TikTokPollCard = ({ poll, onVote, onLike, onShare, onComment, onSave, onCr
         })}
       </div>
 
-
+      {/* Right sidebar for music player - TikTok style */}
+      {poll.music && (
+        <div className="absolute right-4 bottom-32 z-30 flex flex-col items-center gap-4"
+             style={{ 
+               paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+               paddingRight: 'max(1rem, env(safe-area-inset-right))'
+             }}>
+          <TikTokAudioPlayer
+            music={poll.music}
+            autoplay={isActive}
+            compact={true}
+            showControls={true}
+            className="flex-shrink-0"
+          />
+        </div>
+      )}
 
       {/* Bottom info and actions - Enhanced with safe area */}
       <div className="absolute bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-4 pt-8"
