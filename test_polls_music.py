@@ -48,7 +48,12 @@ def test_polls_with_music():
         
         if polls_response.status_code == 200:
             data = polls_response.json()
-            polls = data.get('polls', [])
+            
+            # Check if data is a list or dict
+            if isinstance(data, list):
+                polls = data
+            else:
+                polls = data.get('polls', [])
             
             print(f"✅ Retrieved {len(polls)} polls")
             
@@ -64,6 +69,7 @@ def test_polls_with_music():
                     print(f"   Category: {music.get('category')}")
                 else:
                     print(f"❌ NO MUSIC INFORMATION")
+                    print(f"   Poll fields: {list(poll.keys())}")
                     
         else:
             print(f"❌ Polls request failed: {polls_response.text}")
