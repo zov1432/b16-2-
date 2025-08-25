@@ -1,17 +1,79 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Music, Play, Pause, Volume2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 const MusicDisplay = ({ music, className = '', compact = false, showPlayer = true }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
 
   if (!music) {
     return null;
   }
 
-  const handleTogglePlay = () => {
-    setIsPlaying(!isPlaying);
-    // TODO: Implement actual music playback
+  // Initialize audio element when music changes
+  useEffect(() => {
+    if (music && music.url && !music.isOriginal) {
+      if (audioRef.current) {
+        audioRef.current.src = music.url;
+        audioRef.current.load();
+        audioRef.current.volume = 0.5; // Set volume to 50%
+      }
+    }
+  }, [music]);
+
+  // Handle audio events
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    const handleEnded = () => {
+      setIsPlaying(false);
+    };
+
+    const handleError = (e) => {
+      console.log('Audio error for', music.title, ':', e);
+      setIsPlaying(false);
+    };
+
+    audioRef.current.addEventListener('ended', handleEnded);
+    audioRef.current.addEventListener('error', handleError);
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.removeEventListener('ended', handleEnded);
+        audioRef.current.removeEventListener('error', handleError);
+      }
+    };
+  }, [music]);
+
+  const handleTogglePlay = async () => {
+    if (!music || music.isOriginal || !music.url) {
+      return;
+    }
+
+    if (!audioRef.current) {
+      return;
+    }
+
+    try {
+      if (isPlaying) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        // Stop any other audio that might be playing
+        const allAudioElements = document.querySelectorAll('audio');
+        allAudioElements.forEach(audio => {
+          if (audio !== audioRef.current) {
+            audio.pause();
+          }
+        });
+
+        await audioRef.current.play();
+        setIsPlaying(true);
+      }
+    } catch (error) {
+      console.log('Error playing audio:', error);
+      setIsPlaying(false);
+    }
   };
 
   if (compact) {
