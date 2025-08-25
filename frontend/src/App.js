@@ -24,6 +24,7 @@ import { TikTokProvider, useTikTok } from './contexts/TikTokContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AddictionProvider } from './contexts/AddictionContext';
 import { FollowProvider } from './contexts/FollowContext';
+import { AudioProvider } from './contexts/AudioContext';
 
 function AppContent() {
   const { toast } = useToast();
