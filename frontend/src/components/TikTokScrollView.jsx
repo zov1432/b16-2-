@@ -444,96 +444,83 @@ const TikTokPollCard = ({ poll, onVote, onLike, onShare, onComment, onSave, onCr
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          {/* Social buttons - Left side when no music, or right side when music present */}
-          <div className={`flex items-center gap-3 ${poll.music ? '' : 'flex-1 justify-start'}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onLike(poll.id);
-              }}
-              className={cn(
-                "flex items-center gap-1 hover:scale-105 transition-all duration-200 text-white hover:text-red-400 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm",
-                poll.userLiked && "text-red-500 bg-red-500/20"
-              )}
-            >
-              <Heart className={cn(
-                "w-5 h-5 transition-all duration-200",
-                poll.userLiked && "fill-current scale-110"
-              )} />
-              <span className="font-medium text-sm">{formatNumber(poll.likes)}</span>
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowCommentsModal(true);
-              }}
-              className="flex items-center gap-1 text-white hover:text-blue-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
-            >
-              <MessageCircle className="w-5 h-5" />
-              <span className="font-medium text-sm">{formatNumber(poll.comments)}</span>
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                // Intentar Web Share API primero
-                if (navigator.share) {
-                  navigator.share({
-                    title: poll.question || 'Vota en esta encuesta',
-                    text: 'Mira esta increíble votación',
-                    url: `${window.location.origin}/poll/${poll.id}`,
-                  }).then(() => {
-                    onShare && onShare(poll.id);
-                  }).catch((error) => {
-                    if (error.name !== 'AbortError') {
-                      sharePoll(poll);
-                      onShare && onShare(poll.id);
-                    }
-                  });
-                } else {
-                  // Si no hay Web Share API, usar modal
-                  sharePoll(poll);
-                  onShare && onShare(poll.id);
-                }
-              }}
-              className="flex items-center gap-1 text-white hover:text-green-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
-            >
-              <Share2 className="w-5 h-5" />
-              <span className="font-medium text-sm">{formatNumber(poll.shares)}</span>
-            </Button>
-
-            {onSave && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSave(poll.id);
-                }}
-                className="flex items-center justify-center text-white hover:text-yellow-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
-              >
-                <Bookmark className="w-5 h-5" />
-              </Button>
+        <div className="flex items-center justify-start gap-3 flex-1">
+          {/* Social buttons - Centered layout */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLike(poll.id);
+            }}
+            className={cn(
+              "flex items-center gap-1 hover:scale-105 transition-all duration-200 text-white hover:text-red-400 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm",
+              poll.userLiked && "text-red-500 bg-red-500/20"
             )}
-          </div>
+          >
+            <Heart className={cn(
+              "w-5 h-5 transition-all duration-200",
+              poll.userLiked && "fill-current scale-110"
+            )} />
+            <span className="font-medium text-sm">{formatNumber(poll.likes)}</span>
+          </Button>
           
-          {/* Music Player - Right side, same height as buttons */}
-          {poll.music && (
-            <TikTokAudioPlayer
-              music={poll.music}
-              autoplay={isActive}
-              compact={true}
-              showControls={true}
-              className="flex-shrink-0"
-            />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowCommentsModal(true);
+            }}
+            className="flex items-center gap-1 text-white hover:text-blue-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
+          >
+            <MessageCircle className="w-5 h-5" />
+            <span className="font-medium text-sm">{formatNumber(poll.comments)}</span>
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Intentar Web Share API primero
+              if (navigator.share) {
+                navigator.share({
+                  title: poll.question || 'Vota en esta encuesta',
+                  text: 'Mira esta increíble votación',
+                  url: `${window.location.origin}/poll/${poll.id}`,
+                }).then(() => {
+                  onShare && onShare(poll.id);
+                }).catch((error) => {
+                  if (error.name !== 'AbortError') {
+                    sharePoll(poll);
+                    onShare && onShare(poll.id);
+                  }
+                });
+              } else {
+                // Si no hay Web Share API, usar modal
+                sharePoll(poll);
+                onShare && onShare(poll.id);
+              }
+            }}
+            className="flex items-center gap-1 text-white hover:text-green-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
+          >
+            <Share2 className="w-5 h-5" />
+            <span className="font-medium text-sm">{formatNumber(poll.shares)}</span>
+          </Button>
+
+          {onSave && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSave(poll.id);
+              }}
+              className="flex items-center justify-center text-white hover:text-yellow-400 hover:scale-105 transition-all duration-200 h-auto p-2 rounded-lg bg-black/20 backdrop-blur-sm"
+            >
+              <Bookmark className="w-5 h-5" />
+            </Button>
           )}
         </div>
       </div>
