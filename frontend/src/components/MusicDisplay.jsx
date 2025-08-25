@@ -1,14 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Music, Play, Pause, Volume2 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useAudio } from '../contexts/AudioContext';
 
 const MusicDisplay = ({ music, className = '', compact = false, showPlayer = true }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
+  const { playAudio, pauseAudio, isPlaying } = useAudio();
 
   if (!music) {
     return null;
   }
+
+  const isCurrentlyPlaying = isPlaying(music.id);
 
   // Initialize audio element when music changes
   useEffect(() => {
@@ -26,12 +29,12 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
     if (!audioRef.current) return;
 
     const handleEnded = () => {
-      setIsPlaying(false);
+      pauseAudio();
     };
 
     const handleError = (e) => {
       console.log('Audio error for', music.title, ':', e);
-      setIsPlaying(false);
+      pauseAudio();
     };
 
     audioRef.current.addEventListener('ended', handleEnded);
@@ -43,7 +46,7 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
         audioRef.current.removeEventListener('error', handleError);
       }
     };
-  }, [music]);
+  }, [music, pauseAudio]);
 
   const handleTogglePlay = async () => {
     if (!music || music.isOriginal || !music.url) {
@@ -55,24 +58,13 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
     }
 
     try {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
+      if (isCurrentlyPlaying) {
+        pauseAudio();
       } else {
-        // Stop any other audio that might be playing
-        const allAudioElements = document.querySelectorAll('audio');
-        allAudioElements.forEach(audio => {
-          if (audio !== audioRef.current) {
-            audio.pause();
-          }
-        });
-
-        await audioRef.current.play();
-        setIsPlaying(true);
+        await playAudio(music, audioRef.current);
       }
     } catch (error) {
-      console.log('Error playing audio:', error);
-      setIsPlaying(false);
+      console.log('Error toggling audio:', error);
     }
   };
 
