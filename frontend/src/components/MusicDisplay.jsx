@@ -123,6 +123,15 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
   // Full music display for feeds
   return (
     <div className={cn("bg-black/60 backdrop-blur-sm rounded-xl p-3 border border-white/20", className)}>
+      {/* Hidden audio element for actual playback */}
+      {music && music.url && !music.isOriginal && (
+        <audio 
+          ref={audioRef} 
+          preload="metadata"
+          style={{ display: 'none' }}
+        />
+      )}
+
       <div className="flex items-center gap-3">
         {/* Album cover */}
         <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-lg flex-shrink-0">
@@ -133,7 +142,7 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
           />
           
           {/* Play button overlay */}
-          {showPlayer && (
+          {showPlayer && !music.isOriginal && (
             <button
               onClick={handleTogglePlay}
               className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200 group"
