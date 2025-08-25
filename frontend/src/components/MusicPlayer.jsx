@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Music } from 'lucide-react';
+import { useAudio } from '../contexts/AudioContext';
 
 const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
+  const { playAudio, pauseAudio, isPlaying } = useAudio();
 
   if (!music || !isVisible) {
     return null;
   }
+
+  const isCurrentlyPlaying = isPlaying(music.id);
 
   // Initialize audio element when music changes
   useEffect(() => {
@@ -20,39 +23,35 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
     }
   }, [music]);
 
-  // Handle play/pause state changes
+  // Handle audio events
   useEffect(() => {
     if (!audioRef.current) return;
 
-    const handleCanPlay = () => {
-      console.log('Audio can play:', music.title);
-    };
-
-    const handleError = (e) => {
-      console.log('Audio error for', music.title, ':', e);
-      // If audio fails to load, don't show error to user, just disable playing
-      setIsPlaying(false);
-    };
-
     const handleEnded = () => {
-      setIsPlaying(false);
+      pauseAudio();
       if (onTogglePlay) {
         onTogglePlay(false);
       }
     };
 
-    audioRef.current.addEventListener('canplay', handleCanPlay);
-    audioRef.current.addEventListener('error', handleError);
+    const handleError = (e) => {
+      console.log('Audio error for', music.title, ':', e);
+      pauseAudio();
+      if (onTogglePlay) {
+        onTogglePlay(false);
+      }
+    };
+
     audioRef.current.addEventListener('ended', handleEnded);
+    audioRef.current.addEventListener('error', handleError);
 
     return () => {
       if (audioRef.current) {
-        audioRef.current.removeEventListener('canplay', handleCanPlay);
-        audioRef.current.removeEventListener('error', handleError);
         audioRef.current.removeEventListener('ended', handleEnded);
+        audioRef.current.removeEventListener('error', handleError);
       }
     };
-  }, [music, onTogglePlay]);
+  }, [music, pauseAudio, onTogglePlay]);
 
   const handleTogglePlay = async () => {
     if (!music || music.isOriginal || !music.url) {
@@ -64,30 +63,19 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
     }
 
     try {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
+      if (isCurrentlyPlaying) {
+        pauseAudio();
         if (onTogglePlay) {
           onTogglePlay(false);
         }
       } else {
-        // Stop any other audio that might be playing
-        const allAudioElements = document.querySelectorAll('audio');
-        allAudioElements.forEach(audio => {
-          if (audio !== audioRef.current) {
-            audio.pause();
-          }
-        });
-
-        await audioRef.current.play();
-        setIsPlaying(true);
+        const success = await playAudio(music, audioRef.current);
         if (onTogglePlay) {
-          onTogglePlay(true);
+          onTogglePlay(success);
         }
       }
     } catch (error) {
-      console.log('Error playing audio:', error);
-      setIsPlaying(false);
+      console.log('Error toggling audio:', error);
       if (onTogglePlay) {
         onTogglePlay(false);
       }
