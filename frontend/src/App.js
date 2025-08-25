@@ -102,9 +102,11 @@ function App() {
       <AuthProvider>
         <FollowProvider>
           <AddictionProvider>
-            <TikTokProvider>
-              <AppContent />
-            </TikTokProvider>
+            <AudioProvider>
+              <TikTokProvider>
+                <AppContent />
+              </TikTokProvider>
+            </AudioProvider>
           </AddictionProvider>
         </FollowProvider>
       </AuthProvider>
