@@ -194,11 +194,11 @@ const MusicDisplay = ({ music, className = '', compact = false, showPlayer = tru
               key={index}
               className={cn(
                 "w-1 bg-white/60 rounded-full transition-all duration-100",
-                isPlaying && "animate-pulse"
+                isCurrentlyPlaying && "animate-pulse"
               )}
               style={{
                 height: `${height * 20 + 4}px`,
-                animationDelay: isPlaying ? `${index * 50}ms` : '0ms'
+                animationDelay: isCurrentlyPlaying ? `${index * 50}ms` : '0ms'
               }}
             />
           ))}
