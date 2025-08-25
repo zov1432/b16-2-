@@ -96,6 +96,15 @@ const MusicPlayer = ({ music, isVisible = true, onTogglePlay, className = '' }) 
 
   return (
     <div className={`flex-shrink-0 ${className}`}>
+      {/* Hidden audio element for actual playback */}
+      {music && music.url && !music.isOriginal && (
+        <audio 
+          ref={audioRef} 
+          preload="metadata"
+          style={{ display: 'none' }}
+        />
+      )}
+
       {/* Reproductor compacto estilo TikTok */}
       <div 
         onClick={handleTogglePlay}
