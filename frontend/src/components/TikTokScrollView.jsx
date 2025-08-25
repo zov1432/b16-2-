@@ -527,10 +527,11 @@ const TikTokPollCard = ({ poll, onVote, onLike, onShare, onComment, onSave, onCr
           
           {/* Music Player - Right side, same height as buttons */}
           {poll.music && (
-            <MusicPlayer
+            <TikTokAudioPlayer
               music={poll.music}
-              isVisible={isActive}
-              onTogglePlay={handleMusicToggle}
+              autoplay={isActive}
+              compact={true}
+              showControls={true}
               className="flex-shrink-0"
             />
           )}
